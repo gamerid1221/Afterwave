@@ -1,4 +1,7 @@
-import {canyon,paradise} from './track'
+import {atmosphere} from './atmosphere'
+import {midnightTide} from './midnight'
+import {stormBreaker} from './storm'
+import {midnight,storm,canyon,paradise} from './track'
 import {rockyCanyon} from './canyon'
 import {customBoard} from './board'
 import {lagoon} from './lagoon'
@@ -12,7 +15,9 @@ import {airBlend} from './motion'
 import type {Pose} from './tricks'
 import {createCurl} from "./curl"
 import * as T from 'three'
-import {water,floorAt,deck,rampAt,crest,clamp,type State} from './surf'
+import {bounds,water,deck as rampDeck,rampAt,crest,clamp,type State} from './surf'
+function deck(x:number,d:number,r=rampAt(d)){return r.lip>finishDistance?0:rampDeck(x,d,r)}
+function floorAt(x:number,d:number){return water(x,d)+deck(x,d)}
 const scene=new T.Scene(), camera=new T.PerspectiveCamera(57,1,.08,300)
 const drawObstacles=obstacleView(scene)
 const drawRamps=createRamps(scene)
@@ -27,18 +32,21 @@ function resize(){
 onresize=resize
 resize()
 scene.fog=new T.FogExp2(0xffe4c4,.018)
+const airEffects=midnight||storm?null:atmosphere(scene)
+const tide=midnight?midnightTide(scene):null
+const weather=storm?stormBreaker(scene):null
 const updateCanyon=canyon?rockyCanyon(scene):null
 if(paradise)tropical(scene)
-const light=new T.DirectionalLight(0xffe4ae,2.4)
+const light=new T.DirectionalLight(midnight?0xaccaff:0xffe4ae,2.4)
 light.position.set(-7,9,2)
-scene.add(light,new T.HemisphereLight(0xfff5ff,0x77cbee,1.8))
+scene.add(light,new T.HemisphereLight(midnight?0xb89fff:0xfff5ff,0x77cbee,1.8))
 const geo=new T.PlaneGeometry(110,130,220,260)
 geo.rotateX(-Math.PI/2)
 geo.translate(0,0,-47)
 const pos=geo.attributes.position
 const colors=new T.BufferAttribute(new Float32Array(pos.count*3),3)
 geo.setAttribute('color',colors)
-const coast=paradise||canyon?lagoon(scene):null
+const coast=midnight||storm||paradise||canyon?lagoon(scene):null
 const ocean=new T.Mesh(geo,coast?.material??new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
 scene.add(ocean)
 const curl=createCurl()
@@ -93,13 +101,13 @@ pivot.position.y=.72
 board.position.y=-.72
 customBoard(board)
 
-const animate=createRider(board)
+const animate=createRider(board,ghost)
 const targetRotation=new T.Quaternion(),orientation=new T.Euler()
 
  const tint=new T.MeshBasicMaterial({color:0x92ffff,transparent:true,opacity:.35,depthWrite:false})
  if(ghost)trajectory.traverse(obj=>{if(obj instanceof T.Mesh)obj.material=tint})
  let last=-1
- return (s:Sample|State|null,dt:number,pose:Pose,rotation:T.Quaternion)=>{
+ return (s:Sample|State|null,dt:number,pose:Pose,rotation:T.Quaternion,fall=0)=>{
  trajectory.visible=!!s
  if(!s){last=-1;return}
  if(ghost)tint.color.set('hit' in s&&s.hit?0xff9160:0x92ffff)
@@ -117,14 +125,15 @@ const targetRotation=new T.Quaternion(),orientation=new T.Euler()
  trajectory.quaternion.slerp(targetRotation,s.d<last||last<0?1:1-Math.exp(-dt*22))
  pivot.position.y=.72+(s.tilt?.72*Math.abs(Math.sin(pose.pitch)):0)
  pivot.quaternion.copy(rotation)
- animate(s.d,s.lean*(1-air*.8),s.charge,pose.grab,tuck)
+ animate(s.d,s.lean*(1-air*.8),s.charge,pose.grab,tuck,
+   dt,air,s.air,s.vY,pose.yaw,faceRoll,facePitch,last<0||s.d<last,fall)
  last=s.d
  }
 }
 const player=rider(false),ghost=rider(true)
 const finish=new T.Group()
 scene.add(finish)
-for(let x=-7;x<=16;x++){
+for(let x=bounds.left;x<=bounds.right;x++){
  for(let row=0;row<2;row++){
    const tile=new T.Mesh(new T.BoxGeometry(1.02,.07,.51),new T.MeshBasicMaterial({color:(x+row)%2?0xffffff:0x172042}))
    const z=finishDistance+row*.5
@@ -135,16 +144,19 @@ for(let x=-7;x<=16;x++){
 }
 const wake=Array.from({length:96},()=>oval(scene,0xeaffff,0,0,0,.1,.035,.39))
 let lastD=-1,index=0,follow=0,cameraY=NaN
-export function draw(s:State,dt:number,pose:Pose,rotation:T.Quaternion,course:Course,replay?:ReturnType<typeof playback>){
+export function draw(s:State,dt:number,pose:Pose,rotation:T.Quaternion,course:Course,replay?:ReturnType<typeof playback>,fall=0,pan=0){
  surface(s.d)
  coast?.update(s.x,s.y,s.d,s.heading,s.air||deck(s.x,s.d)>0,dt)
+ airEffects?.(dt,s.d)
+ tide?.(dt,s.d)
+ weather?.(dt,s.d,s.x,s.y)
  updateCanyon?.(dt,s.d)
  if(coast)curl.mesh.visible=false;else curl.update(s.x,s.d,s.y)
 
  const h=s.heading
- player(s,dt,pose,rotation)
+ player(s,dt,pose,rotation,fall)
  ghost(replay?.state??null,dt,replay?.pose??pose,replay?.rotation??rotation)
- if(s.d<lastD){cameraY=NaN;lastD=-1;follow=0;wake.forEach(m=>m.visible=false)}
+ if(!fall&&s.d<lastD){cameraY=NaN;lastD=-1;follow=0;wake.forEach(m=>m.visible=false)}
  if(!coast&&!s.air&&!deck(s.x,s.d)&&s.d-lastD>.16){
   for(const side of [-1,1]){
    const m=wake[index++%wake.length]
@@ -167,7 +179,15 @@ export function draw(s:State,dt:number,pose:Pose,rotation:T.Quaternion,course:Co
  if(!Number.isFinite(cameraY))cameraY=s.y
  cameraY+=(s.y-cameraY)*(1-Math.exp(-dt*12))
  camera.position.set(s.x-follow*1.2,cameraY*.89+3.05,-s.d+6.4)
- camera.lookAt(s.x-follow*.52,cameraY*.89+1.26,-s.d-4.2)
+ if(fall){
+   const side=water(s.x+.5,s.d)>water(s.x-.5,s.d)?-1:1
+   camera.position.lerp(new T.Vector3(s.x+side*3.25,s.y+2.35,-s.d+2.45),fall)
+ }
+ const wide=camera.aspect>1.25
+ if(pan)camera.position.lerp(new T.Vector3(s.x-2.6,s.y+2.15,-s.d+3.9),pan)
+ camera.lookAt(s.x-follow*.52*(1-fall)+pan*(wide?2.65:0),
+   cameraY*.89+1.26+fall*(.11*s.y-1.12)+pan*(.11*s.y-.48),
+   -s.d-4.2*(1-fall)+pan*4.2)
  drawRamps(s.d)
  drawObstacles(course,s.d,camera)
  renderer.render(scene,camera)

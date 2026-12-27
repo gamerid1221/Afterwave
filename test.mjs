@@ -151,7 +151,7 @@ for(const degrees of [90,180,270,360,450,720]){
 
 for(const [spin,flip] of [[90,0],[0,90]]){
  const rider=start()
- assert.equal(rider.speed,18.5)
+ assert.equal(rider.speed,tune.cruise)
  touchDown(rider,spin,.6,flip)
  assert.ok(Math.abs(rider.speed/tune.cruise-.82)<1e-6)
  for(let i=0;i<60;i++)tick(rider,0)
@@ -265,7 +265,7 @@ for(const mode of ['near','far','clear','collision']){
 import {bounds} from './src/surf.ts'
 for(const side of [-1,1]){
  const r=start()
- for(let i=0;i<600;i++)tick(r,side)
+ for(let i=0;i<900;i++)tick(r,side)
  assert.equal(r.x,side<0?bounds.left:bounds.right)
 }
 for(let i=0;i<18;i++){
@@ -298,13 +298,13 @@ for(let i=0;i<220;i++){
 }
 
 import {wallAt,wall} from './src/surf.ts'
-import {checkBarrier} from './src/obstacles.ts'
+import {hitWall} from './src/obstacles.ts'
 for(const i of [0,2,4]){
  const lip=ramp.first+i*ramp.spacing
  const b=wallAt(lip)
  assert.ok(b)
  assert.equal(wallAt(lip+ramp.spacing),null)
- for(const speed of [6,18.5,27]){
+ for(const speed of [6,18.5,27,tune.cruise,tune.maxSpeed]){
    const r=start(),c=course()
    r.d=lip-10
    r.x=b.x
@@ -312,7 +312,7 @@ for(const i of [0,2,4]){
    r.y=water(r.x,r.d)
    for(let j=0;j<550&&r.d<b.d+3;j++){
      tick(r,0)
-     assert.equal(checkBarrier(r,c),false)
+     assert.equal(hitWall(r),false)
      if(Math.abs(r.d-b.d)<1)assert.ok(r.air&&r.y>wall.height)
    }
    assert.ok(r.d>b.d+2)
@@ -320,8 +320,8 @@ for(const i of [0,2,4]){
  for(const x of [bounds.left,b.x,bounds.right]){
    const r=start()
    Object.assign(r,{x,d:b.d,air:true,y:20})
-   assert.ok(checkBarrier(r,course()))
-   assert.deepEqual(r,start())
+   assert.ok(hitWall(r))
+   assert.equal(r.d,b.d)
  }
 }
 

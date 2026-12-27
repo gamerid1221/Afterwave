@@ -1,6 +1,8 @@
 # Afterwave
 
-Phase 6 local Rocky Canyon preview. Use Node 22.16 or newer with npm. Run `npm ci` then `npm run dev -- --host 127.0.0.1` and open the printed URL in a desktop WebGL2 browser.
+Phase 8 local testing. See the [acceptance guide](docs/ACCEPTANCE.md). Use Node 22.16 or newer with npm. Run `npm ci` then `npm run dev -- --host 127.0.0.1` and open the printed URL in a desktop WebGL2 browser.
+
+Choose a track using the thumbnails or arrow keys and pick 300, 500 or 1,000 metres before selecting Ride Track. Each course and distance has its own best ghost. The race clock starts after the countdown. Escape pauses or resumes. Settings controls ghost visibility and the large style awards. Run `node menu-test.mjs` with Vite on port 5173 to test the menu flow.
 
 Carve left with A for about half a second. Hold Shift as you switch to D. Release Shift when prompted, keeping D down to climb. Tap Space when the crest prompt appears. Tap A in the air to queue a left turn after touchdown. R resets the ride.
 
@@ -16,13 +18,13 @@ Finish at least 0.1 seconds before landing for +25%. An unfinished grab loses th
 
 ## Obstacle playtest
 
-Ramps are 144 m apart. Every other ramp is required to cross a wall. Follow the directional warning and ride up the striped deck without pressing Space. Missing a required wall resets the entire attempt, including time and current score. Saved personal bests remain intact. Arrows show the side of the obstacle. The fish leaps based on distance so its path repeats after reset.
+Ramps are 144 m apart. Every other ramp is required to cross a wall. Follow the directional warning and ride up the striped deck without pressing Space. Hitting the wall stops the run. Choose Respawn to restart from zero with a countdown or Back to menu to leave. After five seconds the game returns to the menu automatically. Saved personal bests remain intact. Arrows show the side of the obstacle. The fish leaps based on distance so its path repeats after reset.
 
 Coconuts take 15% of speed, buoys 30%, logs 35%, fish 50%, rocks 75%. Hits interrupt airborne combos. Pass within one metre of a collision for 150 points, or clear the obstacle in the air and land an aligned trick for 200 extra points. These bonus values are provisional. The 23 m wide course repeats 18 obstacles in six staggered groups. Dashed foam lines show the edges. Collision volumes approximate the visible shapes.
 
 ## Personal best ghost
 
-Complete 500 m to save your banked score and recording. Press R to start over and G to show or hide the ghost. The HUD compares scores at the same elapsed simulation time. The ghost fades from view when overlapping you and after its finish. A wall hit starts a new recording. Only a strictly higher score replaces your best.
+Complete the chosen distance to save your banked score and recording. Press R to start over and G to show or hide the ghost. The HUD compares scores at the same elapsed simulation time. The ghost fades from view when overlapping you and after its finish. Respawning starts a new recording. Only a strictly higher score replaces your best.
 
 Recordings use versioned IndexedDB storage per course and browser origin. Use the same browser profile, hostname and port between sessions. If storage is unavailable, the game keeps a session-only best. Run `node ghost-test.mjs` with the local server running to test finish, reload, toggling and best-score replacement in isolated Chromium storage.
 
@@ -35,3 +37,21 @@ Add `?tropical` to the local URL to play the environment study. The 500 m layout
 Open [Rocky Canyon](http://127.0.0.1:5173/?canyon) while Vite is running. The 500 m canyon has a separate best ghost. Avoid the rising rocks and floating logs. The two compulsory wall ramps are at 102 m and 390 m. Between them, keep right for the main passage or line up on the left ramp at 246 m. Release steering before takeoff to land between the gold markers on the second wave. An aligned transfer adds 500 points. A rough transfer costs 32% of speed.
 
 Run `node canyon-test.mjs` with the local server and Playwright browser installed to capture the approach and shortcut.
+
+## Storm Breaker
+
+Open [Storm Breaker](http://127.0.0.1:5173/?storm) or add `?storm` to the URL Vite prints. The drift arrow shows which way the water pushes. Counter with A or D before the ramp lip. In the air your line is locked. Wreckage takes 60% of your speed. Keep your trick within 14° of alignment for a clean landing.
+
+Run `node storm-test.mjs` with Vite on port 5173 to refresh the screenshots.
+
+## Midnight Tide
+
+Open [Midnight Tide](http://127.0.0.1:5173/?midnight) for the 500 m expert course. Jellyfish take 35% of your speed. Follow the glowing tunnels to find two gold gates. Pass through one in the air and land a clean trick to earn its bonus. The expert alignment tolerance is 11°. Your best ghost is saved separately.
+
+Run `node midnight-test.mjs` with Vite on port 5173 for screenshots.
+
+## Sound
+
+Settings and Pause both offer Master volume, Music and Sound effects. The effects slider includes the ocean, board, countdown, tricks, impacts and results. Set music to zero to ride with only environmental sounds and feedback. Your browser saves the levels locally. If a browser blocks automatic playback, click or press a gameplay key. Original recordings ship in public/audio and play locally through Web Audio.
+
+The menu and each course have separate instrumental themes. Practice uses the original theme. The menu music starts on interaction. Each course loads only its own soundtrack and environmental recordings alongside the shared surf, spray and landing sounds. Music controls the soundtrack. Sound effects controls environmental sounds, water, hazard cues and feedback.

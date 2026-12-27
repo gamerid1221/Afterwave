@@ -1,3 +1,4 @@
+import {finishDistance} from './track'
 import * as T from 'three'
 import {ramp,rampAt,deck,water,wall,wallAt,bounds} from './surf'
 
@@ -48,6 +49,7 @@ export function createRamps(scene:T.Scene){
   }
   const arrows=new T.Group()
   barrier.add(arrows)
+  barrier.scale.y=wall.height/8.5
   for(const side of [-1,1])for(const y of [5.9,6.95]){
     const bar=block(side*.57,y,1.93,1.56,.27,.15,4)
     bar.rotation.z=-side*.64
@@ -55,7 +57,7 @@ export function createRamps(scene:T.Scene){
   }
   return (d:number)=>{
     const b=wallAt(d-10)
-    barrier.visible=!!b&&b.d-d<108
+    barrier.visible=!!b&&b.d<=finishDistance&&b.d-d<108
     if(b){
       barrier.position.z=-b.d
       arrows.position.x=b.x
@@ -64,6 +66,7 @@ export function createRamps(scene:T.Scene){
     for(let i=0;i<pool.length;i++){
       const r=rampAt(first.lip+i*ramp.spacing)
       const m=pool[i]
+      m.visible=r.lip<=finishDistance
       if(m.userData.lip===r.lip)continue
       m.userData.lip=r.lip
       m.position.set(r.x,0,-r.lip+ramp.length/2)

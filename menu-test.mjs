@@ -1,0 +1,78 @@
+import {chromium} from 'playwright'
+import assert from 'node:assert/strict'
+const browser=await chromium.launch({args:['--enable-unsafe-swiftshader']})
+try{
+ const page=await browser.newPage({viewport:{width:960,height:540}})
+ page.on('pageerror',console.error)
+ await page.addInitScript(()=>{window.requestAnimationFrame=cb=>window.tick=cb})
+ await page.goto('http://127.0.0.1:5173/')
+ const shot=name=>page.screenshot({path:'docs/live-'+name+'.jpg'})
+ await page.waitForSelector('#sea img')
+ await shot('home')
+ await page.waitForFunction(()=>document.querySelector('#sea img:last-child')?.src.includes('tropical-clean'),null,{polling:50}); assert.ok(await page.locator('#sea img').count()===2)
+ await page.getByText('Choose track',{exact:false}).click()
+ await page.waitForSelector('.tile')
+ await page.waitForFunction(()=>document.querySelector('#sea img:last-child')?.src.includes('tropical-clean')&&document.querySelectorAll('#sea img').length===1,null,{polling:50})
+ await shot('menu')
+ for(const key of ['tropical','canyon','storm','midnight']){
+   for(const m of [300,1000,500]){
+     await page.locator('[data-meters="'+m+'"]').click()
+     assert.equal(await page.locator('.cta').getAttribute('href'),'?'+key+'&ride&meters='+m)
+   }
+   await page.keyboard.press('ArrowRight')
+ }
+ // Keep all simulation ticks but draw only the frames we inspect on software WebGL.
+ await page.route('**/src/view.ts*',async route=>{
+   const res=await route.fetch()
+   const body=(await res.text()).replace('renderer.render(scene, camera);','if(window.paint)renderer.render(scene,camera);')
+   await route.fulfill({response:res,body})
+ })
+ await page.locator('.cta').click()
+ await page.waitForFunction(()=>!!window.tick,null,{polling:40})
+ const advance=(n,paint=false)=>page.evaluate(([n,paint])=>{
+   window.t??=performance.now()
+   while(n--){window.paint=paint&&n===0;window.tick(window.t+=100)}
+ },[n,paint])
+ await advance(1,true)
+ await page.waitForTimeout(300);await shot("count")
+ for(const digit of ['3','2','1']){
+   assert.equal(await page.textContent('#count'),digit)
+   assert.equal(await page.locator('progress').evaluate(e=>e.value),0)
+   await advance(10)
+ }
+ await page.keyboard.down('d')
+ await advance(11)
+ await page.keyboard.up('d')
+ await advance(39,true)
+ await advance(40)
+ await page.waitForTimeout(730)
+ await advance(2,true)
+ assert.match(await page.textContent('#summary'),/Menu in [1-5]RespawnBack to menu/)
+ assert.ok(await page.locator('#summary').evaluate(el=>el.getBoundingClientRect().top>innerHeight*.64&&getComputedStyle(el).backdropFilter==='none'))
+ await shot('wall')
+ await page.getByText('Respawn').click()
+ await page.evaluate(()=>window.t=performance.now())
+ await advance(1)
+ assert.equal(await page.textContent('#count'),'3')
+ await advance(30)
+ await page.keyboard.press('Escape')
+ assert.match(await page.textContent('#summary'),/Paused/)
+ await page.getByText('Resume').click()
+ await advance(4)
+ await page.keyboard.down('d')
+ await advance(13)
+ await page.keyboard.down('Space')
+ await page.keyboard.down('l')
+ await advance(4)
+ await page.keyboard.up('l')
+ await page.keyboard.up('Space')
+ await page.keyboard.up('d')
+ await page.evaluate(()=>{for(let i=0;i<30&&!document.querySelector('#points').textContent;i++)window.tick(window.t+=100)})
+ console.log('Points',await page.textContent('#points'))
+ assert.match(await page.textContent('#points'),/\+.+STYLE/)
+ await advance(70)
+ await page.waitForSelector('#returnTimer')
+ await page.waitForURL('http://127.0.0.1:5173/',{timeout:8000})
+ await page.waitForSelector('main .cta')
+ console.log('Menu, countdown, wall, respawn, pause, points and menu return passed')
+}finally{await browser.close()}

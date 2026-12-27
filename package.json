@@ -6,7 +6,8 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "node --experimental-strip-types test.mjs && node --experimental-strip-types canyon-physics.mjs",
+    "test": "node --experimental-strip-types test.mjs && node --experimental-strip-types canyon-physics.mjs && node --experimental-strip-types storm-physics.mjs && node --experimental-strip-types midnight-physics.mjs && node --experimental-strip-types distance-test.mjs",
+    "test:browser": "node menu-test.mjs && node finish-test.mjs && node ghost-test.mjs && node audio-test.mjs && node soundscape-test.mjs",
     "dev": "vite",
     "build": "tsc && vite build"
   },

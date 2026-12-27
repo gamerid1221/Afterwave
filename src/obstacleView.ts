@@ -1,3 +1,5 @@
+import {finishDistance} from './track'
+import {jelly} from "./midnight"
 import {reefFish} from './reefFish'
 import * as T from 'three'
 import {obstacle,type Course} from './obstacles'
@@ -6,7 +8,8 @@ import {water,bounds} from './surf'
 export function obstacleView(scene:T.Scene){
   const buoy=new T.Group(),fish=reefFish(),rock=new T.Group()
   const log=new T.Group(),coconut=new T.Group()
-  const models={buoy,fish,rock,log,coconut}
+  const debris=new T.Group()
+  const models={jellyfish:jelly(),debris,buoy,fish,rock,log,coconut}
   function part(group:T.Group,geometry:T.BufferGeometry,color:number,x:number,y:number,z=0){
     const mesh=new T.Mesh(geometry,new T.MeshStandardMaterial({color,flatShading:true}))
     mesh.position.set(x,y,z)
@@ -18,6 +21,11 @@ export function obstacleView(scene:T.Scene){
   part(buoy,new T.CylinderGeometry(.27,.42,.45,12),white,0,.82)
   part(buoy,new T.CylinderGeometry(.19,.27,.36,12),orange,0,1.22)
   part(buoy,new T.SphereGeometry(.18,10,6),0xffdd42,0,1.5)
+  for(let i=-1;i<=1;i++){
+    part(debris,new T.BoxGeometry(2.5+i*.24,.26,.39),i?0x693226:0xc47539,0,.2,i*.43).rotation.z=.12*i
+    part(debris,new T.BoxGeometry(.2,1.3-i*.3,.18),0x462230,i*.8,.65).rotation.z=-.37
+  }
+  part(debris,new T.BoxGeometry(1.65,.25,.18),0xff6228,0,.97,.18).rotation.z=-.21
   part(rock,new T.DodecahedronGeometry(1.44),0x444466,0,.68).scale.y=1.14
   part(rock,new T.DodecahedronGeometry(.77),0x69647d,-.98,.12)
   part(rock,new T.DodecahedronGeometry(.68),0x595476,.93,.22)
@@ -47,6 +55,7 @@ export function obstacleView(scene:T.Scene){
         m.clear().add(models[o.kind].clone())
         m.name=o.kind
       }
+      m.scale.y=o.kind==="jellyfish"?1+.11*Math.sin(o.phase*12):1
       m.position.set(o.x,o.base+(o.kind==='fish'?.36:0),-o.d)
       m.rotation.z=o.kind==='fish'?-o.phase*.87:o.kind==='log'?
         Math.atan((water(o.x+1.3,o.d)-water(o.x-1.3,o.d))/2.6):0
@@ -55,7 +64,7 @@ export function obstacleView(scene:T.Scene){
         tail.rotation.y=.58*Math.sin(o.phase*16)
         m.rotation.y=.14*Math.sin(o.phase*16-.8)
       }else m.rotation.y=0
-      m.visible=!o.hidden&&o.d-d<102&&o.d-d>-9
+      m.visible=o.d<=finishDistance&&!o.hidden&&o.d-d<102&&o.d-d>-9
     }
     for(let i=0;i<100;i++){
       const x=i%2?bounds.left:bounds.right

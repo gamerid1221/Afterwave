@@ -1,6 +1,6 @@
 # AFTERWAVE | Phase 0 design and roadmap
 
-Phases 1–5 approved. Phase 6 Rocky Canyon awaiting feedback. No deployment.
+All four Phase 6 courses are playable. Phase 7 cinematic track selection approved and integrated. No deployment.
 
 A desktop-first browser game about turning the shape of the water into speed, then spending that speed on expressive lines and clean landings. Eventually the highest style score on each course sets a personal ghost. Time provides context. A mistake costs momentum and gives the rider a chance to recover.
 
@@ -90,3 +90,39 @@ Phase 5 character study — original gold mask, cyan plume, blue robe and cape b
 Phase 5 art revision — softer water and sun reflection, tiered shrines, garden terraces and animated reef fish. [Gameplay](reef.jpg) and [aerial view](tropicalAir.jpg).
 
 Phase 6 — [Rocky Canyon](canyon.jpg) includes sandstone cliffs, waterfalls, ancient bridges, rising rocks, and a [shortcut ramp](takeoff.jpg) to a second wave. Awaiting review before Storm Breaker.
+
+## Phase 6 — Storm Breaker preview
+
+The 500 m hard course uses a separate ghost record. Continuous crosscurrents follow distance so the player and ghost face the same conditions. Drift peaks at 2.55 m/s and stops in flight. Waves reach roughly 11 m. The raised walls require the ramps at 102 and 390 m. The optional 246 m ramp gives room for aerial combinations.
+
+[Start](storm.jpg) · [Wreckage](wreck.jpg) · [Wall approach](storm-wall.jpg)
+
+## Phase 6 — Midnight Tide preview
+
+[Ocean](midnight.jpg) · [Jellyfish](jelly.jpg) · [Cave gate](cave.jpg)
+
+The right crest leads to a 650-point gate at 186 m. The left ramp at 246 m leads to a 1,000-point gate at 263 m. Both require a clean trick landing. Staying low avoids the gates. The required wall ramps remain at 102 and 390 m.
+
+The updated [surfer](riderFront.jpg) uses smoother fitted armor, articulated knees, a counterbalancing head turn and a lower stance during grabs. The board and trick inputs are unchanged.
+
+## Phase 7 — Interface review
+
+Open [the interactive mockup](phase7.html) on the local Vite server. Compare [Spotlight](ui-focus.jpg) and [Grid](ui-grid.jpg). The course links open the game. The interface uses sample scores and temporary settings.
+
+The live menu includes records, ghost and point display settings, pause, results, countdown and wall recovery. The live HUD still needs ghost time gaps. Follow with audio, performance profiling, browser testing and balancing before Phase 8 acceptance testing.
+
+Track selection offers 300, 500 and 1,000 m with separate scores and ghosts. On a wall hit the rider drops onto the board. Respawn restarts the chosen distance. The menu opens automatically after five seconds.
+
+## Phase 8 — Local acceptance in progress
+
+[Acceptance guide](ACCEPTANCE.md) · [300 m finish](finish-300.jpg) · [500 m finish](finish-500.jpg) · [1,000 m finish](finish-1000.jpg)
+
+The finish locks the recorded frame, score and time. A separate animation continues the ride as the results fade in. Local testing and issue review precede any deployment decision.
+
+### Phase 8 audio pass
+
+Added original instrumental music and ocean ambience generated with Sound, plus Web Audio gameplay cues and a motion-sensitive board sound. The menu and pause panel share three saved volume controls. Audio verification is part of the browser suite. Deployment remains pending.
+
+### Map audio
+
+The menu and four tracks now use five distinct original instrumental loops. Practice keeps the first theme. The board sound changes with speed, and world sounds respond to weather, landmarks and nearby obstacles. See the [listening checks](ACCEPTANCE.md#course-audio-pass).

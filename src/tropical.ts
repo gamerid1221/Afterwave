@@ -1,9 +1,14 @@
+import {finishDistance} from './track'
+import {glow,type LightSpot} from './glow'
+import {bounds} from './surf'
 import * as T from 'three'
 
 // Visual study only. Keep all scenery outside the playable corridor.
 export function tropical(scene:T.Scene){
   document.body.style.background='radial-gradient(circle at 28% 19%, #fffbd1 0 3.6vh,#ffdd8377 4vh, transparent 24%),linear-gradient(#59b9e6,#ffbb92 19%,#ffebc3 33%,#53cace 49%)'
   scene.fog=new T.FogExp2(0xffe4ad,.014)
+  const left=bounds.left-4,right=bounds.right+4
+  const lights:LightSpot[]=[]
   const box=new T.BoxGeometry(),stone=new T.DodecahedronGeometry(1)
   const peak=new T.ConeGeometry(1,1,6),trunk=new T.CylinderGeometry(.7,1,1,7)
   const arch=new T.TorusGeometry(3.7,.65,5,16,Math.PI)
@@ -45,6 +50,7 @@ export function tropical(scene:T.Scene){
     add(box,sand,x,h+.45,d,2.6,.42,2.6)
     add(peak,0xffce72,x,h+1.14,d,.8,1.15,.8)
     add(stone,0x7fffe3,x,h+1.94,d,.39,.57,.39)
+    lights.push([x,h+1.94,-d+.48,4,0x45ffdc])
     for(let i=0;i<10;i++){
       const a=i*Math.PI*.2
       add(box,0xffdf8b,x+Math.sin(a)*1.27,h-1.48,d+1.27*Math.cos(a),.19,.19,.19).rotation.z=.78
@@ -102,10 +108,10 @@ export function tropical(scene:T.Scene){
     add(box,teal,x,12.4,d,.65,2,.65)
     for(let j=0;j<4;j++)add(box,cream,x,9.8+j*1.33,d,5.3-j*.69,.27,5.3-j*.69)
   }
-  for(let i=0;i<13;i++){
+  for(let i=0;i<Math.ceil((finishDistance+72)/44);i++){
     const d=32+i*44
     const side=i%2?-1:1
-    const x=side<0?-23:31
+    const x=side<0?left-12:right+12
     add(stone,0xe5bd84,x,-1,d,12,3.7,14)
     for(let j=0;j<6;j++){
       const y=3+Math.sin(i+j)*2
@@ -136,27 +142,27 @@ export function tropical(scene:T.Scene){
       add(stone,j%2?0x43732e:0x80a536,px,1.1+r*1.26,z,r*1.58,r,r*1.6)
       if(j%3===0)add(leaf,0x399551,px,1.6,z,.72,.67,.78).rotation.set(.13,j,-.66)
     }
-    if(i%3===0)temple(-13,d-8)
-    if(i%4===2)temple(22,d)
+    if(i%3===0)temple(left-3,d-8)
+    if(i%4===2)temple(right+3,d)
     for(let j=0;j<3;j++){
       add(peak,0x9c844f,x+side*(11+j*8),0,d+15*j,24,38+11*Math.sin(i+j),19).rotation.z=.24*side
     }
   }
-  palm(-13,0,17,1.15)
+  palm(left-3,0,17,1.15)
   for(let j=0;j<12;j++){
-    const a=j*2.4,x=-13+Math.sin(a)*1.66,d=17+Math.cos(a)*1.33
+    const a=j*2.4,x=left-3+Math.sin(a)*1.66,d=17+Math.cos(a)*1.33
     add(stone,0x94683d,x,.08,d,.87,.67,.75)
     add(stone,j%2?0x496f30:0x779933,x,.57,d,.78,.55,.75)
     add(leaf,0x539334,x,.55,d,.52,.55,.6).rotation.set(.25,a,.48)
     if(j%3===0)add(stone,0xff6639,x,1.03,d,.19,.21,.25)
   }
-  add(stone,sand,-14,-1.3,17,4.5,2.1,4)
-  for(let i=0;i<7;i++){
+  add(stone,sand,left-4,-1.3,17,4.5,2.1,4)
+  for(let i=0;i<Math.ceil((finishDistance+60)/81);i++){
     const d=33+i*81
-    monument(-9,d,11+3*Math.sin(i*17))
-    monument(19,d+14,14+3*Math.cos(i*12))
+    monument(left,d,11+3*Math.sin(i*17))
+    monument(right,d+14,14+3*Math.cos(i*12))
     for(let j=0;j<7;j++){
-      const x=-14-j*1.35
+      const x=left-5-j*1.35
       add(stone,0x95814b,x,1,d+26+j,3.4,6+j*1.55+Math.sin(j*4),4.2).rotation.z=.22+.17*Math.sin(j)
       add(stone,0x667732,x-2.4,6+j*1.24+Math.sin(j*4),d+26+j,3.7,1.2+Math.sin(j)*.44,4.2)
     }
@@ -164,12 +170,17 @@ export function tropical(scene:T.Scene){
       if(i===1||i===4)continue
       const t=j/12
       const y=11+3*Math.sin(i*17)+(3+3*Math.cos(i*12)-3*Math.sin(i*17))*t-8*t*(1-t)
-      const x=-10+30*t
-      const span=add(box,0xb48b52,x,y,d+14*t,2.7,.065,.065)
-      span.rotation.set(0,.436,((2*t-1)*8+3+3*Math.cos(i*12)-3*Math.sin(i*17))/33,'YXZ')
-      if(j%3===0)add(stone,0xffd266,x,y-.35,d+14*t,.13,.38,.13)
+      const x=left+(right-left)*t
+      const length=Math.hypot(right-left,14)
+      const span=add(box,0xb48b52,x,y,d+14*t,length/12+.05,.065,.065)
+      span.rotation.set(0,Math.atan2(14,right-left),((2*t-1)*8+3+3*Math.cos(i*12)-3*Math.sin(i*17))/length,'YXZ')
+      if(j%3===0){
+        add(stone,0xffd266,x,y-.35,d+14*t,.23,.47,.23)
+        lights.push([x,y-.35,-d-14*t+.29,3.3,0xffab3d])
+      }
     }
   }
+  scene.add(glow(lights,1.16))
   const material=new T.MeshStandardMaterial({flatShading:true,side:T.DoubleSide})
   for(const [geometry,objects] of groups){
     const mesh=new T.InstancedMesh(geometry,material,objects.length)

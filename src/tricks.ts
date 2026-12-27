@@ -1,3 +1,4 @@
+import {storm,midnight} from './track.ts'
 export const tricks = {
   half:{name:'180°',points:100},
   full:{name:'360°',points:250},
@@ -6,10 +7,10 @@ export const tricks = {
 }
 type Trick=keyof typeof tricks
 type Actions={spin?:boolean,flip?:boolean,grab?:boolean}
-export const rules={variety:.5,repeat:.5,perfectMargin:.10,combinedRate:.6,spinRate:600,flipRate:600,clean:20,maxLoss:.6}
+export const rules={variety:.5,repeat:.5,perfectMargin:.10,combinedRate:.6,spinRate:600,flipRate:600,clean:midnight?11:storm?14:20,maxLoss:.6}
 export type Pose={yaw:number,pitch:number,grab:number}
 export function newScore(){
-  return {total:0,interrupted:false,clearBonus:0,pending:0,multiplier:1,history:[] as Trick[],chain:[] as string[],
+  return {total:0,landedPoints:0,interrupted:false,clearBonus:0,pending:0,multiplier:1,history:[] as Trick[],chain:[] as string[],
     reaching:false,elapsed:0,degrees:0,flipDegrees:0,grabHeld:false,
     notice:'',timer:0,settled:0,loss:0}
 }
@@ -91,6 +92,7 @@ export function updateScore(g:Score,wasAir:boolean,air:boolean,keys:Actions,dt:n
     const perfect=!g.loss&&g.settled>=rules.perfectMargin
     const earned=Math.round(base*multiplier*(perfect?1.25:1)*(1-g.loss))
     const bonus=earned&&!g.loss?g.clearBonus:0
+    g.landedPoints=earned
     g.total+=earned+bonus
     const grade=g.loss?'Skid −'+Math.round(g.loss*100)+'% · ':perfect?'Perfect +25% · ':''
     g.notice=labels.join(' + ')+' ×'+multiplier+' · '+grade+'+'+earned+(bonus?' · Clear +'+bonus:'')

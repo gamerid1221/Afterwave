@@ -19,7 +19,7 @@ await page.route('**/src/view.ts*',async route=>{
 await page.goto('http://127.0.0.1:5173/?tropical')
 await page.waitForFunction(()=>!!window.tick,null,{polling:25})
 await page.evaluate(()=>{window.time=performance.now();window.tick(time)})
-for(const [name,frames,keys] of [['rider',3,[]],['riderFront',1,[]],['turning',13,['d']],['holding',3,['Space','l','d']]]){
+for(const [name,frames,keys] of [['rider',3,[]],['riderFront',1,[]],['turning',13,['d']],['holding',3,['Space','l','d']],['release',4,[]],['touchdown',9,[]],['pump',6,['Shift']]]){
 await page.evaluate(name=>window.portrait=name==='riderFront',name)
 for(const key of keys)await page.keyboard.down(key)
 await page.evaluate(n=>{while(n--)window.tick(time+=100)},frames)

@@ -54,4 +54,4 @@ export async function record(track:string,candidate?:Run):Promise<Run|undefined>
     })
   }finally{db.close()}
 }
-export const finishDistance=500
+export {finishDistance} from './track.ts'

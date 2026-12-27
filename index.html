@@ -10,9 +10,14 @@ footer{bottom:5%;flex-wrap:wrap;text-transform:uppercase;font-size:10px}b{backgr
 #race{position:absolute;top:calc(5% + 68px);right:4%;font-size:11px;background:#092240ac;padding:8px 12px;border-radius:8px;letter-spacing:1px}
 progress{position:absolute;inset:0 0 auto;width:100%;height:5px;accent-color:#ffdd7a}
 #summary{position:absolute;width:max-content;max-width:80%;top:26%;left:50%;transform:translateX(-50%);text-align:center;background:#112846e8;padding:24px;font-size:20px;border-radius:14px}
-</style><progress></progress><div id="race"></div><div hidden id="summary"></div><div id="warning"></div>
+</style><link rel="stylesheet" href="/src/menu.css">
+<div id="sea" hidden></div><main hidden></main>
+<div id="hud" hidden><progress></progress><div id="race"></div><div id="warning"></div>
 <header><svg viewBox="0 0 52 30"><path fill="white" d="M0 27L22 2H33L11 27M18 27L36 6L52 27H41L36 20L30 27"/></svg>AFTERWAVE</header>
 <div id="style">STYLE<br><span id="total">0</span> <span id="combo">×1</span></div><div id="trick"></div><div id="bindings">Hold　 J Spin　 K Flip　 L Grab</div>
 <aside><span id="speed"></span><small>KM/H</small></aside><section></section>
 <footer><span><b>A D</b> Carve</span><span><b>Shift</b> Pump</span><span><b>Space</b> Pop</span><span><b>R</b> Reset</span><span id="hint">Turn left to drop in</span></footer>
-<script type=module src="/src/main.ts"></script>
+<button id="pause" class="soft">Ⅱ　Pause</button></div>
+<div hidden id="summary" role="dialog" aria-modal="true"></div>
+<div id="count" aria-live="polite"></div><div id="points"></div>
+<script type=module src="/src/menu.ts"></script>

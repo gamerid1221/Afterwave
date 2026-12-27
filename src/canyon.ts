@@ -1,12 +1,15 @@
+import {finishDistance,waterfallDistances,bridges} from './track'
+import {glow,type LightSpot} from './glow'
 import * as T from 'three'
-import {water} from './surf'
+import {water,bounds} from './surf'
 import {shortcut,spur} from './track'
 
 // Sandstone ledges are stacked around the open channel, with cut-stone
 // voussoirs forming the river crossings. No decorative mesh blocks a route.
 export function rockyCanyon(scene:T.Scene){
-  scene.fog=new T.FogExp2(0xffdfba,.016)
+  scene.fog=new T.FogExp2(0xffbd85,.018)
   document.title='Afterwave • Rocky Canyon'
+  const lights:LightSpot[]=[]
   const box=new T.BoxGeometry(),rock=new T.DodecahedronGeometry(1)
   const column=new T.CylinderGeometry(.92,1,1,8)
   const batches=new Map<T.BufferGeometry,T.Object3D[]>()
@@ -22,10 +25,10 @@ export function rockyCanyon(scene:T.Scene){
   const rust=[0x944734,0xc15832,0xd87841,0xee9953,0xb85232,0xebac66]
   const cream=0xffce81,red=0x9e422c,blue=0x0c5969
   for(const side of [-1,1]){
-    for(let i=0;i<46;i++){
+    for(let i=0;i<Math.ceil((finishDistance+98)/13);i++){
       const d=i*13-9
       const wave=Math.sin(i*1.74+side)
-      const x=(side<0?-8:16)+side*(9.7+1.7*wave)
+      const x=(side<0?bounds.left-3:bounds.right+3)+side*(9.7+1.7*wave)
       const high=15+6*Math.sin(i*.74+side*2)+6*Math.cos(i*.52)
       const wall=add(column,rust[(i+1)%6],x,high*.5-3,d,7,high+7,10)
       wall.rotation.y=i*1.24
@@ -57,25 +60,25 @@ export function rockyCanyon(scene:T.Scene){
       }
     }
   }
-  for(const d of [52,175,218,340,462]){
-    for(let j=0;j<=24;j++){
-      const a=j*Math.PI/24
-      const b=add(box,j%2?cream:0xe29654,4+14*Math.cos(a),4+14*Math.sin(a),d,2.2,1.82,4)
-      b.rotation.z=a
-      const cap=add(box,red,4+15.24*Math.cos(a),4+15.24*Math.sin(a),d,.36,2.05,4.45)
-      cap.rotation.z=a
-      if(j%3===0){
-        const px=4+14*Math.cos(a)
-        const base=5+14*Math.sin(a)
-        add(box,red,px,(base+20)/2,d,1.3,20-base,2.8)
-      }
+  for(const d of bridges){
+    const mid=(bounds.left+bounds.right)/2
+    const radius=(bounds.right-bounds.left)/2+5
+    for(let j=0;j<=42;j++){
+      const a=j*Math.PI/42
+      const x=mid+radius*Math.cos(a),y=4+14*Math.sin(a)
+      const angle=Math.atan2(radius*Math.sin(a),14*Math.cos(a))
+      const size=Math.hypot(radius*Math.sin(a),14*Math.cos(a))*Math.PI/42
+      add(box,j%2?cream:0xe29654,x,y,d,2.2,size+.03,4).rotation.z=angle
+      add(box,red,x+1.24*Math.cos(angle),y+1.24*Math.sin(angle),d,.36,size+.2,4.45).rotation.z=angle
+      if(j%3===0)add(box,red,x,(y+21)/2,d,1.3,19-y,2.8)
     }
-    add(box,cream,4,20,d,60,1.5,4.6)
-    add(box,blue,4,19.4,d,60,.3,4.8)
-    for(let i=-4;i<=4;i++){
-      add(box,red,4+4*i,21.45,d,1.2,1.65,1.2)
-      add(box,cream,4+4*i,22.36,d,1.55,.27,1.55)
-      add(box,blue,4+4*i,20,d-2.4,.65,.65,.18).rotation.z=.785
+    add(box,cream,mid,20,d,68,1.5,4.6)
+    add(box,blue,mid,19.4,d,68,.3,4.8)
+    for(let i=-7;i<=7;i++){
+      add(box,red,mid+4*i,21.45,d,1.2,1.65,1.2)
+      add(box,cream,mid+4*i,22.36,d,1.55,.27,1.55)
+      lights.push([mid+4*i,20,-d+2.65,3.5,0xff9c28])
+      add(box,blue,mid+4*i,20,d-2.4,.65,.65,.18).rotation.z=.785
     }
   }
   // A spur of rock splits the bypass from the main channel.
@@ -124,8 +127,8 @@ export function rockyCanyon(scene:T.Scene){
       }`
   })
   const falls:number[][]=[]
-  for(const [i,d] of [26,79,150,204,275,317,372,448,491].entries()){
-    const side=i%2?1:-1,x=side<0?-6.8:14.8
+  for(const [i,d] of waterfallDistances.entries()){
+    const side=i%2?1:-1,x=side<0?bounds.left-2:bounds.right+2
     const height=12+3*Math.sin(i*5)
     const sheet=new T.Mesh(new T.PlaneGeometry(7,height,20,16),cascade)
     sheet.rotation.y=-side*1.24
@@ -135,7 +138,20 @@ export function rockyCanyon(scene:T.Scene){
     shelf.position.set(x+side*4.1,height-.28,-d)
     scene.add(shelf)
     falls.push([x,d])
+    lights.push([x-side*1.3,1.6,-d+2,8,0x8feeff])
+    const rainbow=new T.Mesh(new T.PlaneGeometry(13,7),new T.ShaderMaterial({
+      transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
+      vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader:`varying vec2 v;void main(){
+        float r=length(vec2((v.x-.5)*1.86,v.y+.19));
+        vec3 spectrum=.5+.5*cos((r-.78)*31.+vec3(-2.,0.,2.));
+        gl_FragColor=vec4(spectrum,.52*exp(-pow(abs(r-.78)*14.,2.))*smoothstep(0.,.24,v.y));
+      }`
+    }))
+    rainbow.position.set(x-side*2,3.5,-d+2)
+    scene.add(rainbow)
   }
+  scene.add(glow(lights,.54))
   const mist=new T.InstancedMesh(rock,new T.MeshBasicMaterial({color:0xddfffb,transparent:true,opacity:.46}),80)
   mist.frustumCulled=false
   scene.add(mist)
