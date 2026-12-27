@@ -1,0 +1,25 @@
+<!doctype html>
+<script type="module" crossorigin src="./assets/index--z3cGNWG.js"></script>
+<link rel="stylesheet" crossorigin href="./assets/index-BDsPx0Il.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Afterwave • Free surf</title>
+<style>
+body{margin:0;background:radial-gradient(circle at 23% 21%,#fffde0 0 3.3vh,#ffdb8777 3.5vh,transparent 22%),linear-gradient(#909ed4,#ffa88e 19%,#ffe8bb 34%,#67cbd3 50%);color:white;font:600 12px system-ui;letter-spacing:2px;text-shadow:0 2px 10px #00395455}
+canvas{display:block}header,footer,aside,section{position:absolute;left:4%;right:4%;display:flex;align-items:center;gap:14px}
+header{top:5%;font:italic 1000 23px Arial;letter-spacing:3px}header svg{width:44px}
+aside{bottom:13%;font:bold italic 52px Arial}small{font:700 11px system-ui;letter-spacing:2px}
+footer{bottom:5%;flex-wrap:wrap;text-transform:uppercase;font-size:10px}b{background:#00395366;padding:6px 9px;border-radius:5px;margin-right:5px}section{justify-content:center;bottom:60%;text-transform:uppercase}#hint{margin-left:auto}
+#style{position:absolute;right:4%;top:5%;text-align:right;text-shadow:0 2px 6px #00354c99}#total{font:italic 900 34px Arial}#combo{background:#ffdc72;color:#133343;padding:5px 10px;border-radius:20px;text-shadow:none}#trick{position:absolute;left:4%;top:15%;background:#00374dbb;padding:10px 14px;border-radius:8px;text-transform:uppercase}#trick:empty{display:none}#bindings{position:absolute;right:4%;bottom:14%;font-size:11px;text-transform:uppercase}
+#warning{position:absolute;top:6%;left:50%;transform:translateX(-50%);background:#112846de;border-radius:20px;padding:9px 18px;text-transform:uppercase;color:#ffe290}#warning:empty{display:none}
+#race{position:absolute;top:calc(5% + 68px);right:4%;font-size:11px;background:#092240ac;padding:8px 12px;border-radius:8px;letter-spacing:1px}
+progress{position:absolute;inset:0 0 auto;width:100%;height:5px;accent-color:#ffdd7a}
+#summary{position:absolute;width:max-content;max-width:80%;top:26%;left:50%;transform:translateX(-50%);text-align:center;background:#112846e8;padding:24px;font-size:20px;border-radius:14px}
+</style>
+<div id="sea" hidden></div><main hidden></main>
+<div id="hud" hidden><progress></progress><div id="race"></div><div id="warning"></div>
+<header><svg viewBox="0 0 52 30"><path fill="white" d="M0 27L22 2H33L11 27M18 27L36 6L52 27H41L36 20L30 27"/></svg>AFTERWAVE</header>
+<div id="style">STYLE<br><span id="total">0</span> <span id="combo">×1</span></div><div id="trick"></div><div id="bindings">Hold　 J Spin　 K Flip　 L Grab</div>
+<aside><span id="speed"></span><small>KM/H</small></aside><section></section>
+<footer><span><b>A D</b> Carve</span><span><b>Shift</b> Pump</span><span><b>Space</b> Pop</span><span><b>R</b> Reset</span><span id="hint">Turn left to drop in</span></footer>
+<button id="pause" class="soft">Ⅱ　Pause</button></div>
+<div hidden id="summary" role="dialog" aria-modal="true"></div>
+<div id="count" aria-live="polite"></div><div id="points"></div>
