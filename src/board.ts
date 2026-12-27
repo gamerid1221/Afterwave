@@ -8,7 +8,7 @@ const sections=[
  [407,329,562,381,.40],[407,383,531,423,.34],[414,430,498,455,.254],
  [425,449,477,465,.18]
 ]
-const image=new T.TextureLoader().load('/board-reference.jpg')
+const image=new T.TextureLoader().load('./board-reference.jpg')
 image.colorSpace=T.SRGBColorSpace
 image.anisotropy=8
 const skin=new T.MeshStandardMaterial({map:image,roughness:.54,side:T.DoubleSide})

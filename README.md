@@ -55,3 +55,9 @@ Run `node midnight-test.mjs` with Vite on port 5173 for screenshots.
 Settings and Pause both offer Master volume, Music and Sound effects. The effects slider includes the ocean, board, countdown, tricks, impacts and results. Set music to zero to ride with only environmental sounds and feedback. Your browser saves the levels locally. If a browser blocks automatic playback, click or press a gameplay key. Original recordings ship in public/audio and play locally through Web Audio.
 
 The menu and each course have separate instrumental themes. Practice uses the original theme. The menu music starts on interaction. Each course loads only its own soundtrack and environmental recordings alongside the shared surf, spray and landing sounds. Music controls the soundtrack. Sound effects controls environmental sounds, water, hazard cues and feedback.
+
+## GitHub Pages
+
+[Play Afterwave](https://gamerid1221.github.io/Afterwave/). Source lives on `main`. GitHub Pages serves a separate `gh-pages` branch containing the production build and a `.nojekyll` file. Pushing source to main alone does not publish it.
+
+To verify a release with Playwright Chromium installed, run `npm test`, `npm run build`, then `node release-test.mjs`. After publishing, `node release-test.mjs --live` checks the public site in a fresh browser session. Local game records stay with the browser origin where they were earned.

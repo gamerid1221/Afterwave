@@ -126,3 +126,7 @@ Added original instrumental music and ocean ambience generated with Sound, plus 
 ### Map audio
 
 The menu and four tracks now use five distinct original instrumental loops. Practice keeps the first theme. The board sound changes with speed, and world sounds respond to weather, landmarks and nearby obstacles. See the [listening checks](ACCEPTANCE.md#course-audio-pass).
+
+## Phase 9 — GitHub Pages
+
+Public hosting approved for the GitHub Pages project site. The production build uses relative links for scripts, styles, textures and audio. See the README for local and public smoke tests.

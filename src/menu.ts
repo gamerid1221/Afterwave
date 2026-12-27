@@ -32,7 +32,7 @@ let index=0
 const button=(name:string,page:string,style='')=>'<button class="'+style+'" data-page="'+page+'">'+name+'</button>'
 const nav='<nav><button class="logo" data-page="home"><svg viewBox="0 0 52 30"><path d="M0 27L22 2H33L11 27M18 27L36 6L52 27H41L36 20L30 27"/></svg>AFTERWAVE</button><div class="row">'+button('Tracks','tracks')+button('Records','records')+button('Settings','settings')+'</div></nav>'
 
-const opening='/lagoon-opening.jpg'
+const opening='./lagoon-opening.jpg'
 let requested=''
 let rotation:number|undefined
 function backdrop(src:string){

@@ -44,7 +44,7 @@ function mixer(){
  const sea=gain(effects,storm?5:3.6)
  const score=gain(music,themeGain[theme])
  async function load(name:string){
-   const response=await fetch('/audio/'+name+'.wav')
+   const response=await fetch('./audio/'+name+'.wav')
    if(!response.ok)throw Error(name+' unavailable')
    return ctx.decodeAudioData(await response.arrayBuffer())
  }
